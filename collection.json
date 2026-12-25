@@ -1,0 +1,435 @@
+{
+  "info": {
+    "_postman_id": "b314f580-1bda-453a-a8db-3e0cb90c502d",
+    "name": "Restful Booker Homework - A.Stolyarenko",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "19003522"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "// Тест: статус-код 200",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "// Тест: токен прийшов у відповіді",
+              "pm.test(\"Token exists\", function () {",
+              "    pm.expect(json).to.have.property(\"token\");",
+              "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "// Зберігаємо токен в Environment",
+              "pm.environment.set(\"token\", json.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"admin\",\r\n  \"password\": \"password123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Тест 1: статус-код",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "// Parse response body",
+              "const json = pm.response.json();",
+              "",
+              "// Тест 2: bookingid існує",
+              "pm.test(\"bookingId exists\", function () {",
+              "    pm.expect(json).to.have.property(\"bookingid\");",
+              "    pm.expect(json.bookingid).to.be.a(\"number\");",
+              "});",
+              "",
+              "// Зберігаємо bookingId в Environment",
+              "pm.environment.set(\"bookingId\", json.bookingid);",
+              "",
+              "// Додаткові тести (за бажанням): дані збереглися правильно",
+              "pm.test(\"Firstname matches request\", function () {",
+              "    const reqBody = JSON.parse(pm.request.body.raw);",
+              "    pm.expect(json.booking.firstname).to.eql(reqBody.firstname);",
+              "});",
+              "",
+              "pm.test(\"Response time < 2000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              "",
+              "// Зберігаємо ім'я та прізвище для перевірки в Кроці 3",
+              "pm.environment.set(\"firstname\", json.booking.firstname);",
+              "pm.environment.set(\"lastname\", json.booking.lastname);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"firstname\": \"Alyona\",\r\n  \"lastname\": \"Tester\",\r\n  \"totalprice\": 150,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2026-12-15\",\r\n    \"checkout\": \"2026-12-20\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "// Тест: статус-код 200",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "// Тест: firstname збігається з тим, що створили",
+              "pm.test(\"Firstname is correct\", function () {",
+              "    pm.expect(json.firstname).to.eql(pm.environment.get(\"firstname\"));",
+              "});",
+              "",
+              "// Тест: lastname збігається з тим, що створили",
+              "pm.test(\"Lastname is correct\", function () {",
+              "    pm.expect(json.lastname).to.eql(pm.environment.get(\"lastname\"));",
+              "});",
+              "",
+              "// Test: response has all booking fields with correct types",
+              "pm.test(\"Response has all booking fields with correct types\", function () {",
+              "    pm.expect(json).to.be.an(\"object\");",
+              "    pm.expect(json).to.have.all.keys(",
+              "        \"firstname\", \"lastname\", \"totalprice\", \"depositpaid\", \"bookingdates\", \"additionalneeds\"",
+              "    );",
+              "    pm.expect(json.firstname).to.be.a(\"string\");",
+              "    pm.expect(json.lastname).to.be.a(\"string\");",
+              "    pm.expect(json.totalprice).to.be.a(\"number\");",
+              "    pm.expect(json.depositpaid).to.be.a(\"boolean\");",
+              "    pm.expect(json.additionalneeds).to.be.a(\"string\");",
+              "",
+              "    pm.expect(json.bookingdates).to.be.an(\"object\");",
+              "    pm.expect(json.bookingdates).to.have.all.keys(\"checkin\", \"checkout\");",
+              "    pm.expect(json.bookingdates.checkin).to.be.a(\"string\")",
+              "        .and.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+              "    pm.expect(json.bookingdates.checkout).to.be.a(\"string\")",
+              "        .and.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "const reqBody = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+              "",
+              "// Тест: статус-код 200",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "// Тест: firstname змінився на нове значення",
+              "pm.test(\"Firstname is updated\", function () {",
+              "    pm.expect(json.firstname).to.eql(reqBody.firstname);",
+              "    pm.expect(json.firstname).to.not.eql(pm.environment.get(\"firstname\"));",
+              "});",
+              "",
+              "// Тест: totalprice змінився на нове значення",
+              "pm.test(\"Totalprice is updated\", function () {",
+              "    pm.expect(json.totalprice).to.eql(reqBody.totalprice);",
+              "});",
+              "",
+              "// Тест: дані реально збереглися на сервері (повторний GET)",
+              "pm.sendRequest({",
+              "    url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.environment.get(\"bookingId\"),",
+              "    method: \"GET\",",
+              "    header: { \"Accept\": \"application/json\" }",
+              "}, function (err, res) {",
+              "    pm.test(\"GET confirms data was saved\", function () {",
+              "        pm.expect(err).to.be.null;",
+              "        pm.expect(res.json().firstname).to.eql(reqBody.firstname);",
+              "        pm.expect(res.json().totalprice).to.eql(reqBody.totalprice);",
+              "    });",
+              "});",
+              "",
+              "// Оновлюємо firstname в Environment для наступних кроків",
+              "pm.environment.set(\"firstname\", json.firstname);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"firstname\": \"Updated\",\r\n  \"lastname\": \"{{lastname}}\",\r\n  \"totalprice\": 999,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2026-12-15\",\r\n    \"checkout\": \"2026-12-20\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password123",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get after Delete",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Тест: бронювання більше не існує",
+              "pm.test(\"Booking is not available (404)\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Response is 'Not Found'\", function () {",
+              "    pm.expect(pm.response.text()).to.include(\"Not Found\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "NEGATIVE CASE - Invalid bookingId",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Негативний тест: неіснуючий id",
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/booking/999999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "999999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "NEGATIVE CASE - Wrong token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Негативний тест: неправильний токен",
+              "pm.test(\"Status code is 403\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token=wrongtoken123"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"firstname\": \"Test\",\r\n  \"lastname\": \"Test\",\r\n  \"totalprice\": 100,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2026-12-15\",\r\n    \"checkout\": \"2026-12-20\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/booking/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
